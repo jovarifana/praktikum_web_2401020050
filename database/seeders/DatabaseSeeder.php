@@ -2,24 +2,24 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Buku;
+use App\Models\Kategori;
 use Illuminate\Database\Seeder;
 
-class DatabaseSeeder extends Seeder
+class BukuSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $kategori = Kategori::firstOrCreate(['nama' => 'Pemrograman']);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        Buku::firstOrCreate(
+            ['kode' => 'BK001'],
+            ['judul' => 'Dasar PHP', 'kategori_id' => $kategori->id]
+        );
+
+        Buku::firstOrCreate(
+            ['kode' => 'BK002'],
+            ['judul' => 'Belajar Laravel', 'kategori_id' => $kategori->id]
+        );
     }
 }
