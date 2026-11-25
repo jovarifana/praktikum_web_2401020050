@@ -11,13 +11,15 @@ return new class extends Migration
      */
     public function up(): void
     {
-       Schema::create('bukus', function (Blueprint $table) {
-       $table->id();
-       $table->string('kode', 10)->unique();
-       $table->string('judul');
-       $table->foreignId('kategori_id')->constrained('kategoris');
-       $table->timestamps();
-   });
+        if (! Schema::hasTable('bukus')) {
+            Schema::create('bukus', function (Blueprint $table) {
+                $table->id();
+                $table->string('kode', 10)->unique();
+                $table->string('judul');
+                $table->foreignId('kategori_id')->constrained('kategoris');
+                $table->timestamps();
+            });
+        }
     }
 
     /**

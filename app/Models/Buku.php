@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class Kategori extends Model
+class Buku extends Model
 {
-    protected $fillable = ['nama'];
+    protected $fillable = ['kode', 'judul', 'kategori_id'];
 
-    public function bukus()
+    public function kategori(): BelongsTo
     {
-        return $this->hasMany(Buku::class);
+        return $this->belongsTo(Kategori::class);
     }
 }
