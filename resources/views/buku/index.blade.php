@@ -28,6 +28,42 @@
         <p>{{ session('status') }}</p>
     @endif
 
+    <form method="GET" action="{{ route('buku.index') }}">
+        <p>
+            <label for="cari">Cari judul</label>
+            <input
+                id="cari"
+                name="cari"
+                type="text"
+                maxlength="100"
+                value="{{ $cari }}"
+            >
+        </p>
+
+        <p>
+            <label for="kategori_id">Kategori</label>
+            <select id="kategori_id" name="kategori_id">
+                <option value="">Semua</option>
+                @foreach ($kategoris as $kategori)
+                    <option
+                        value="{{ $kategori->id }}"
+                        @selected((string) $kategoriId === (string) $kategori->id)
+                    >
+                        {{ $kategori->nama }}
+                    </option>
+                @endforeach
+            </select>
+        </p>
+
+        <button type="submit">Cari</button>
+    </form>
+
+    @if ($errors->any())
+        @foreach ($errors->all() as $error)
+            <p>{{ $error }}</p>
+        @endforeach
+    @endif
+
     <table border="1">
         <thead>
             <tr>

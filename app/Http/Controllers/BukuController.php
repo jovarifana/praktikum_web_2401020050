@@ -22,10 +22,32 @@ class BukuController extends Controller
         'kategori_id.exists' => 'Kategori tidak valid.',
     ];
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filter = $request->validate([
+            'cari' => ['nullable', 'string', 'max:100'],
+            'kategori_id' => ['nullable', 'integer', 'exists:kategoris,id'],
+        ], [
+            'cari.max' => 'Pencarian maksimal 100 karakter.',
+            'kategori_id.exists' => 'Kategori tidak valid.',
+        ]);
+
+        $bukus = Buku::query()
+            ->with('kategori')
+            ->when($filter['cari'] ?? null, function ($query, string $cari): void {
+                $query->where('judul', 'like', '%'.$cari.'%');
+            })
+            ->when($filter['kategori_id'] ?? null, function ($query, $kategoriId): void {
+                $query->where('kategori_id', (int) $kategoriId);
+            })
+            ->orderBy('id')
+            ->get();
+
         return view('buku.index', [
-            'bukus' => Buku::with('kategori')->orderBy('id')->get(),
+            'bukus' => $bukus,
+            'kategoris' => Kategori::orderBy('nama')->get(),
+            'cari' => $filter['cari'] ?? '',
+            'kategoriId' => $filter['kategori_id'] ?? null,
         ]);
     }
 
