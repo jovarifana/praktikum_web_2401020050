@@ -27,28 +27,19 @@ class BukuController extends Controller
         $filter = $request->validate([
             'cari' => ['nullable', 'string', 'max:100'],
             'kategori_id' => ['nullable', 'integer', 'exists:kategoris,id'],
-        ], [
-            'cari.max' => 'Pencarian maksimal 100 karakter.',
-            'kategori_id.exists' => 'Kategori tidak valid.',
         ]);
+        $cari = trim((string) ($filter['cari'] ?? ''));
+        $kategoriId = $filter['kategori_id'] ?? null;
+        $kategoris = Kategori::orderBy('nama')->get();
 
-        $bukus = Buku::query()
-            ->with('kategori')
-            ->when($filter['cari'] ?? null, function ($query, string $cari): void {
-                $query->where('judul', 'like', '%'.$cari.'%');
-            })
-            ->when($filter['kategori_id'] ?? null, function ($query, $kategoriId): void {
-                $query->where('kategori_id', (int) $kategoriId);
-            })
-            ->orderBy('id')
-            ->get();
+        $bukus = Buku::with('kategori')
+            ->when($cari !== '', fn ($query) => $query->where('judul', 'like', '%'.$cari.'%'))
+            ->when($kategoriId, fn ($query, $id) => $query->where('kategori_id', $id))
+            ->orderBy('kode')->get();
 
-        return view('buku.index', [
-            'bukus' => $bukus,
-            'kategoris' => Kategori::orderBy('nama')->get(),
-            'cari' => $filter['cari'] ?? '',
-            'kategoriId' => $filter['kategori_id'] ?? null,
-        ]);
+        return view('buku.index', compact(
+            'bukus', 'kategoris', 'cari', 'kategoriId'
+        ));
     }
 
     public function create(): View

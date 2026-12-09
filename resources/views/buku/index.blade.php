@@ -2,7 +2,6 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Daftar Buku</title>
 </head>
 <body>
@@ -18,31 +17,15 @@
         <button type="submit">Keluar</button>
     </form>
 
-    @can('kelola-buku')
-        <p>
-            <a href="{{ route('buku.create') }}">Tambah Buku</a>
-        </p>
-    @endcan
-
-    @if (session('status'))
-        <p>{{ session('status') }}</p>
-    @endif
-
     <form method="GET" action="{{ route('buku.index') }}">
         <p>
-            <label for="cari">Cari judul</label>
-            <input
-                id="cari"
-                name="cari"
-                type="text"
-                maxlength="100"
-                value="{{ $cari }}"
-            >
+            Cari judul
+            <input name="cari" value="{{ $cari }}">
         </p>
 
         <p>
-            <label for="kategori_id">Kategori</label>
-            <select id="kategori_id" name="kategori_id">
+            Kategori
+            <select name="kategori_id">
                 <option value="">Semua</option>
                 @foreach ($kategoris as $kategori)
                     <option
@@ -55,13 +38,17 @@
             </select>
         </p>
 
-        <button type="submit">Cari</button>
+        <button type="submit">Terapkan</button>
     </form>
 
-    @if ($errors->any())
-        @foreach ($errors->all() as $error)
-            <p>{{ $error }}</p>
-        @endforeach
+    @can('kelola-buku')
+        <p>
+            <a href="{{ route('buku.create') }}">Tambah Buku</a>
+        </p>
+    @endcan
+
+    @if (session('status'))
+        <p>{{ session('status') }}</p>
     @endif
 
     <table border="1">
@@ -76,7 +63,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach ($bukus as $buku)
+            @forelse ($bukus as $buku)
                 <tr>
                     <td>{{ $buku->kode }}</td>
                     <td>{{ $buku->judul }}</td>
@@ -93,7 +80,13 @@
                         </td>
                     @endcan
                 </tr>
-            @endforeach
+            @empty
+                <tr>
+                    <td colspan="{{ auth()->user()->can('kelola-buku') ? 4 : 3 }}">
+                        Buku tidak ditemukan.
+                    </td>
+                </tr>
+            @endforelse
         </tbody>
     </table>
 </body>
