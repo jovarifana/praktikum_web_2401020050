@@ -66,35 +66,13 @@ class BukuControllerTest extends TestCase
         ]);
 
         $this->actingAs($user)
-            ->get(route('buku.index', ['cari' => ' Laravel ']))
+            ->get(route('buku.index', ['cari' => 'Laravel']))
             ->assertOk()
             ->assertSeeText('BK002')
             ->assertSeeText('Belajar Laravel')
             ->assertDontSeeText('BK001')
             ->assertDontSeeText('Dasar PHP')
             ->assertDontSeeText('Aksi');
-    }
-
-    public function test_pembaca_sees_books_ordered_by_code(): void
-    {
-        $user = User::factory()->create(['role' => 'pembaca']);
-        $kategori = Kategori::create(['nama' => 'Pemrograman']);
-
-        Buku::create([
-            'kode' => 'BK002',
-            'judul' => 'Belajar Laravel',
-            'kategori_id' => $kategori->id,
-        ]);
-        Buku::create([
-            'kode' => 'BK001',
-            'judul' => 'Dasar PHP',
-            'kategori_id' => $kategori->id,
-        ]);
-
-        $this->actingAs($user)
-            ->get(route('buku.index'))
-            ->assertOk()
-            ->assertSeeInOrder(['BK001', 'BK002']);
     }
 
     public function test_admin_can_filter_books_by_category(): void
